@@ -4,10 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class OldlabInfrastructureApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(OldlabInfrastructureApplication.class, args);
-	}
-
+public class OldlabInfrastructure {
+    
+    public static void main(String[] args) {
+        SpringApplication.run(OldlabInfrastructure.class, args);
+    }
 }
