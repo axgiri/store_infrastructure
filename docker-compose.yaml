@@ -15,7 +15,7 @@ services:
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     networks:
-      - oldlab-network
+      - store-network
     restart: on-failure:3
     deploy:
       restart_policy:
@@ -33,7 +33,7 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - oldlab-network
+      - store-network
     restart: on-failure:3
     deploy:
       restart_policy:
@@ -53,7 +53,7 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     networks:
-      - oldlab-network
+      - store-network
     restart: on-failure:3
     deploy:
       restart_policy:
@@ -61,12 +61,37 @@ services:
         delay: 5s
         max_attempts: 3
         window: 120s
+  
+  elasticvue:
+    image: cars10/elasticvue:1.11.1
+    container_name: elasticvue
+    ports:
+      - "9201:8080"
+    networks:
+      - store-network
+
+  nexus:
+    image: sonatype/nexus3:3.89.1-alpine
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: >
+        -Xms8m
+        -Xmx256m
+        -XX:MaxDirectMemorySize=256m
+        -XX:+UseG1GC
+    ports:
+      - "8081:8081"
+    container_name: nexus
+    networks:
+      - store-network
+    volumes:
+      - nexus-data:/nexus-data
 
 networks:
-  oldlab-network:
-    name: oldlab-network
+  store-network:
+    name: store-network
     driver: bridge
 
 volumes:
   redis_data:
   pgadmin_data:
+  nexus-data:

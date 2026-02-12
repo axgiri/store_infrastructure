@@ -1,1 +1,1 @@
-rootProject.name = "oldlab-infrastructure"
+rootProject.name = "store-infrastructure"
