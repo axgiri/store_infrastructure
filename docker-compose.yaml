@@ -2,9 +2,6 @@ services:
   kafka:
     image: apache/kafka:4.0.0
     container_name: kafka
-    ports:
-      - "9092:9092"
-      - "9094:9094"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -17,30 +14,27 @@ services:
     networks:
       - store-network
     restart: on-failure:3
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-        window: 120s
   
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.4.0
+    container_name: kafka-exporter
+    environment:
+      KAFKA_SERVER: kafka:9092
+    depends_on:
+      - kafka
+    networks:
+      - store-network
+    restart: on-failure:15
+
   redis:
     image: redis:7-alpine
     container_name: redis
-    ports:
-      - "6379:6379"
     command: redis-server --appendonly yes
     volumes:
-      - redis_data:/data
+      - redis-data:/data
     networks:
       - store-network
     restart: on-failure:3
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-        window: 120s
 
   pgadmin:
     image: dpage/pgadmin4
@@ -51,16 +45,10 @@ services:
     ports:
       - "7313:80"
     volumes:
-      - pgadmin_data:/var/lib/pgadmin
+      - pgadmin-data:/var/lib/pgadmin
     networks:
       - store-network
     restart: on-failure:3
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-        window: 120s
   
   elasticvue:
     image: cars10/elasticvue:1.11.1
@@ -86,12 +74,43 @@ services:
     volumes:
       - nexus-data:/nexus-data
 
+  prometheus:
+    image: prom/prometheus:v3.9.0
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    networks:
+      - store-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--spider", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:12.3
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: axgiri
+      GF_SECURITY_ADMIN_PASSWORD: root
+    ports:
+      - "3001:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - store-network
+
 networks:
   store-network:
     name: store-network
     driver: bridge
 
 volumes:
-  redis_data:
-  pgadmin_data:
+  redis-data:
+  pgadmin-data:
   nexus-data:
+  prometheus-data:
