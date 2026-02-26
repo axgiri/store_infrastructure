@@ -8,6 +8,29 @@ scrape_configs:
     static_configs:
       - targets: [ 'prometheus:9090' ]
 
+  - job_name: 'postgres-auth-exporter'
+    static_configs:
+      - targets: [ 'store-auth-db-exporter:9187' ]
+
+  - job_name: 'postgres-core-exporter'
+    static_configs:
+      - targets: [ 'store-core-db-exporter:9187' ]
+
+  - job_name: 'store-core-api'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [ 'store-core:51731' ]
+
+  - job_name: 'store-authentication-api'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [ 'store-auth:51721' ]
+
+  - job_name: 'store-gateway-api'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [ 'store-gateway:51711' ]
+
   - job_name: kafka-exporter
     static_configs:
       - targets: [ 'kafka-exporter:9308' ]
