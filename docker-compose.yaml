@@ -66,8 +66,6 @@ services:
         -Xmx256m
         -XX:MaxDirectMemorySize=256m
         -XX:+UseG1GC
-    ports:
-      - "8081:8081"
     container_name: nexus
     networks:
       - store-network
@@ -92,9 +90,6 @@ services:
     image: grafana/loki:3.5.11
     container_name: loki
     user: root
-    depends_on:
-      loki-s3:
-        condition: service_healthy
     volumes:
       - ./loki-config.yaml:/etc/loki/local-config.yaml:ro
       - loki-data:/loki
@@ -114,6 +109,16 @@ services:
     networks:
       - store-network
 
+  tempo:
+    image: grafana/tempo:2.10.0
+    container_name: tempo
+    volumes:
+      - ./tempo-config.yaml:/etc/tempo/local-config.yaml:ro
+      - tempo-data:/var/tempo
+    command: -config.file=/etc/tempo/local-config.yaml
+    networks:
+      - store-network
+
   grafana:
     image: grafana/grafana:12.3
     container_name: grafana
@@ -125,31 +130,12 @@ services:
     depends_on:
       prometheus:
         condition: service_healthy
+      tempo:
+        condition: service_started
     volumes:
       - grafana-data:/var/lib/grafana
     networks:
       - store-network
-
-  loki-s3:
-    build:
-      context: .
-      dockerfile: Dockerfile.minio
-    container_name: loki-s3
-    environment:
-      MINIO_ROOT_USER: "123456789qwerty123456789qwerty123456789qwerty"
-      MINIO_ROOT_PASSWORD: "123456789qwerty123456789qwerty123456789qwerty"
-    ports:
-      - "9003:9001" # Web console
-    volumes:
-      - loki-s3-data:/data
-    networks:
-      - store-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://loki-s3:9000/minio/health/live"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
 
 networks:
   store-network:
@@ -163,5 +149,5 @@ volumes:
   prometheus-data:
   loki-data:
   alloy-data:
+  tempo-data:
   grafana-data:
-  loki-s3-data:
