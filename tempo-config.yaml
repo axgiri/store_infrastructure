@@ -1,5 +1,3 @@
-path: /var/tempo/wal
-
 server:
   http_listen_port: 3200
 
