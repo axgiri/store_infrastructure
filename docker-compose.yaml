@@ -63,9 +63,10 @@ services:
     environment:
       INSTALL4J_ADD_VM_PARAMS: >
         -Xms8m
-        -Xmx256m
-        -XX:MaxDirectMemorySize=256m
-        -XX:+UseG1GC
+        -Xmx128m
+        -XX:MaxDirectMemorySize=128m
+        -XX:+UseSerialGC
+    mem_limit: 400m
     container_name: nexus
     networks:
       - store-network
@@ -78,6 +79,8 @@ services:
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - store-network
     healthcheck:
