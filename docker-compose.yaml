@@ -60,12 +60,10 @@ services:
 
   nexus:
     image: sonatype/nexus3:3.89.1-alpine
-    ports:
-      - "8081:8081"
     environment:
       INSTALL4J_ADD_VM_PARAMS: >
         -Xms8m
-        -Xmx256m
+        -Xmx128m
         -XX:MaxDirectMemorySize=128m
         -XX:+UseSerialGC
     mem_limit: 400m
