@@ -60,10 +60,12 @@ services:
 
   nexus:
     image: sonatype/nexus3:3.89.1-alpine
+    ports:
+      - "8081:8081"
     environment:
       INSTALL4J_ADD_VM_PARAMS: >
         -Xms8m
-        -Xmx128m
+        -Xmx256m
         -XX:MaxDirectMemorySize=128m
         -XX:+UseSerialGC
     mem_limit: 400m
@@ -141,6 +143,16 @@ services:
       - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
       - ./grafana/dashboards:/var/lib/grafana/dashboards
       - ./grafana/grafana.ini:/etc/grafana/grafana.ini
+    networks:
+      - store-network
+
+  sonar-qube:
+    image: sonarqube:26.3.0.120487-community
+    container_name: sonar-qube
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "9000:9000"
     networks:
       - store-network
 
